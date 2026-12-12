@@ -17,8 +17,10 @@ jobs:
     steps:
       - name: Decide run type
         id: mode
+        env:
+          IN_DAILY: ${{ inputs.daily }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.daily }}" = "true" ]; then echo "daily=true" >> $GITHUB_OUTPUT;
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$IN_DAILY" = "true" ]; then echo "daily=true" >> $GITHUB_OUTPUT;
           elif [ "$(date -u +%H)" = "11" ]; then echo "daily=true" >> $GITHUB_OUTPUT; else echo "daily=false" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
       - name: Site checks
