@@ -439,7 +439,7 @@ def main():
     ap.add_argument("--timeout", type=int, default=15)
     ap.add_argument("--json", help="write full results to this JSON file")
     ap.add_argument("--warn-only", action="store_true", help="always exit 0")
-    ap.add_argument("--key-pages", default="", help="comma-separated paths always checked (e.g. /,/sponsor/)")
+    ap.add_argument("--key-pages", default="", help="comma-separated paths always checked (e.g. /,/terms/)")
     ap.add_argument("--skip-http", action="store_true", help="skip the http:// -> https:// check (port 80 blocked)")
     ap.add_argument("--delay", type=float, default=DELAY, help="seconds to wait before each request (default 1.5)")
     a = ap.parse_args()

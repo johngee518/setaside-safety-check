@@ -1,10 +1,8 @@
 {
-  "sponsor_prices": [],
   "stripe_links": [],
   "kit_forms": [
     "10050814"
   ],
-  "terms_sha256": "24a2d13f6d925ff56e646251ef1c449bba86ae9fb351f8d5d6d3faf375daf552",
-  "privacy_sha256": "1ad120ff5f74f7cc29ceaa903a03361d76627033913364f0c218ed14c65a3de8",
-  "sponsor_text_sha256": "8c2c70cbb2c521a089b45624670d7325beb192edf1b77bf95b363a7658352f1d"
+  "terms_sha256": "f8c8c1fad721ca141f24a9f2eb9b7e1ef3d4b8db2b53f153ac70599825febfc0",
+  "privacy_sha256": "c06de36600de86bc5cb08c5d449b587159f328cb48104441f3ade73744a2ade6"
 }

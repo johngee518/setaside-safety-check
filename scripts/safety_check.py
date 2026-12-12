@@ -8,11 +8,11 @@ from html.parser import HTMLParser
 
 SITE = "https://setasidesignal.net"
 HOST = "setasidesignal.net"
-PAGES = ["/", "/sponsor/", "/terms/", "/privacy/", "/agencies/", "/state/", "/offline", "/data.json", "/sw.js", "/manifest.webmanifest", "/sitemap.xml"]
+PAGES = ["/", "/terms/", "/privacy/", "/agencies/", "/state/", "/offline", "/data.json", "/sw.js", "/manifest.webmanifest", "/sitemap.xml"]
 STRIPE_IDS = set()  # sponsors removed Oct 2026: any Stripe payment link on the site is now unexpected
 KIT_FORM = "10050814"
 ALLOW_DOMAINS = {"setasidesignal.net", "govdirections.com", "www.govpillar.com", "sam.gov", "www.fsd.gov", "app.kit.com", "kit.com", "adssettings.google.com",
-                 "policies.google.com", "www.aboutads.info", "static.cloudflareinsights.com", "schema.org", "www.w3.org", "fonts.googleapis.com",
+                 "policies.google.com", "youradchoices.com", "static.cloudflareinsights.com", "schema.org", "www.w3.org", "fonts.googleapis.com",
                  "fonts.gstatic.com", "certifications.sba.gov", "maps.certify.sba.gov", "www.acquisition.gov", "www.apexaccelerators.us", "www.gsa.gov", "pagead2.googlesyndication.com", "www.sba.gov", "sba.gov", "www.google.com",
                  "developers.google.com",
                  # official .gov sources cited by the free-ways guide + FAQ answers (Oct 2026 AI-answer work)
@@ -101,21 +101,18 @@ def norm_terms(t):
     t = re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)
     t = re.sub(r"<[^>]+>", " ", t)
     t = re.sub(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?( ?UTC)?", "", t)  # footer build timestamp changes every deploy
-    t = re.sub(r"\d[\d,]*\+ pages", "N+ pages", t)  # growing page count on the sponsor page
     t = t.replace("CSV extract (local copy)", "CSV extract")  # build provenance label (box build vs CI build), not content
     t = re.sub(r"(Last updated|Updated|Effective)[^.]{0,40}\d{4}", "", t, flags=re.I)
     return re.sub(r"\s+", " ", t).strip()
 
 def fingerprints(b):
-    sp = b.get("/sponsor/", ""); home = b.get("/", "")
+    home = b.get("/", "")
     allhtml = "".join(v for k, v in b.items() if not k.endswith((".json", ".xml")))
     return {
-        "sponsor_prices": sorted(set(re.findall(r"\$\s?\d[\d,]*(?:\.\d\d)?", re.sub(r"<[^>]+>", " ", sp)))),
         "stripe_links": sorted(set(re.findall(r"https://buy\.stripe\.com/[A-Za-z0-9_]+", allhtml))),
         "kit_forms": sorted(set(re.findall(r"app\.kit\.com/forms/(\d+)/", allhtml))),
         "terms_sha256": hashlib.sha256(norm_terms(b.get("/terms/", "")).encode()).hexdigest(),
         "privacy_sha256": hashlib.sha256(norm_terms(b.get("/privacy/", "")).encode()).hexdigest(),
-        "sponsor_text_sha256": hashlib.sha256(norm_terms(sp).encode()).hexdigest(),
     }
 
 def check_changes(b):
@@ -128,7 +125,7 @@ def check_changes(b):
     diff = [k for k in base if base[k] != fp.get(k)]
     (fails.append("Key content changed vs baseline: " + ", ".join(f"{k} (was {base[k]}, now {fp.get(k)})" if not k.endswith("sha256") else k for k in diff)
                   + ". If intended, regenerate safety/baseline.json (python3 scripts/safety_check.py --write-baseline).")
-     if diff else oks.append("Key content (prices, no Stripe links, Kit form, terms, privacy, sponsor text) matches baseline"))
+     if diff else oks.append("Key content (no Stripe links, Kit form, terms, privacy) matches baseline"))
     return fp
 
 def check_outbound(b, full):

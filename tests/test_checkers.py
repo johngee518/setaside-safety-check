@@ -25,10 +25,10 @@ class Rep:
 
 class EmailObfuscation(unittest.TestCase):
     def test_safety_crawl_skips_cdn_cgi(self):
-        paths = {urllib.parse.urlparse(urllib.parse.urljoin("https://setasidesignal.net/sponsor/", u)).path for u in sc.links(OBF)}
+        paths = {urllib.parse.urlparse(urllib.parse.urljoin("https://setasidesignal.net/terms/", u)).path for u in sc.links(OBF)}
         self.assertIn("/cdn-cgi/l/email-protection", paths)
         self.assertTrue(all(sc.skip_internal(p) for p in paths if p.startswith("/cdn-cgi/")))
-        self.assertFalse(sc.skip_internal("/sponsor/"))
+        self.assertFalse(sc.skip_internal("/terms/"))
     def test_safety_text_hash_decodes_address(self):
         self.assertIn("hello@setasidesignal.net", sc.norm_terms(OBF))
         self.assertEqual(sc.norm_terms(OBF), sc.norm_terms('<p>Email <a href="mailto:hello@setasidesignal.net">hello@setasidesignal.net</a>.</p>'))
@@ -37,7 +37,7 @@ class EmailObfuscation(unittest.TestCase):
         orig = seo.fetch
         seo.fetch = lambda url, *a, **k: {"status": 200, "url": url, "headers": {}, "body": page, "bytes": len(page), "error": None, "redirects": []}
         try:
-            targets = set(); seo.check_page("https://setasidesignal.net/sponsor/", "setasidesignal.net", Rep(), 5, {}, {}, targets)
+            targets = set(); seo.check_page("https://setasidesignal.net/terms/", "setasidesignal.net", Rep(), 5, {}, {}, targets)
         finally:
             seo.fetch = orig
         self.assertIn("https://setasidesignal.net/state/", targets)
